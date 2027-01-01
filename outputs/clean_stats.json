@@ -1,0 +1,17 @@
+{
+  "generated_utc": "2026-12-19T09:15:43.029605+00:00",
+  "k_core": 5,
+  "n_raw": 43886944,
+  "n_valid_before_dedup": 43886942,
+  "n_dedup": 43365424,
+  "n_users_full_approx": 17260378,
+  "sample_threshold": 70,
+  "n_sampled": 3041314,
+  "n_final": 554251,
+  "n_users_final": 64136,
+  "n_items_final": 33923,
+  "sparsity": 0.9997452522467668,
+  "n_train": 490115,
+  "n_test": 64136,
+  "sqlite_rows": 554251
+}

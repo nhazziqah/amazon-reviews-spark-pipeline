@@ -1,0 +1,96 @@
+{
+  "generated_utc": "2026-12-19T09:19:21.889486+00:00",
+  "protocol": "temporal leave-one-out; top-50 fetched, training items removed, top-10 scored",
+  "n_train": 490115,
+  "n_test": 64136,
+  "n_test_items_unknown_to_train": 152,
+  "n_eval_users": 9987,
+  "grid": [
+    {
+      "rank": 10,
+      "regParam": 0.01,
+      "implicit": true,
+      "recall@10": 0.02022629418243717,
+      "precision@10": 0.0020226294182437168,
+      "ndcg@10": 0.010065998213461342,
+      "n_hits": 202
+    },
+    {
+      "rank": 10,
+      "regParam": 0.1,
+      "implicit": true,
+      "recall@10": 0.02062681485931711,
+      "precision@10": 0.0020626814859317113,
+      "ndcg@10": 0.01021784363833203,
+      "n_hits": 206
+    },
+    {
+      "rank": 20,
+      "regParam": 0.01,
+      "implicit": true,
+      "recall@10": 0.018824471813357363,
+      "precision@10": 0.0018824471813357366,
+      "ndcg@10": 0.00967259886006979,
+      "n_hits": 188
+    },
+    {
+      "rank": 20,
+      "regParam": 0.1,
+      "implicit": true,
+      "recall@10": 0.018724341644137377,
+      "precision@10": 0.001872434164413738,
+      "ndcg@10": 0.00967481256011588,
+      "n_hits": 187
+    },
+    {
+      "rank": 50,
+      "regParam": 0.01,
+      "implicit": true,
+      "recall@10": 0.018924601982577352,
+      "precision@10": 0.001892460198257735,
+      "ndcg@10": 0.00924803342515025,
+      "n_hits": 189
+    },
+    {
+      "rank": 50,
+      "regParam": 0.1,
+      "implicit": true,
+      "recall@10": 0.01942525282867728,
+      "precision@10": 0.001942525282867728,
+      "ndcg@10": 0.009393542607860331,
+      "n_hits": 194
+    },
+    {
+      "rank": 50,
+      "regParam": 0.01,
+      "implicit": false,
+      "recall@10": 0.0013016921998598178,
+      "precision@10": 0.0001301692199859818,
+      "ndcg@10": 0.0005124433347980144,
+      "n_hits": 13
+    }
+  ],
+  "best": {
+    "rank": 10,
+    "regParam": 0.1,
+    "implicit": true,
+    "recall@10": 0.02062681485931711,
+    "precision@10": 0.0020626814859317113,
+    "ndcg@10": 0.01021784363833203,
+    "n_hits": 206
+  },
+  "baselines": {
+    "popularity": {
+      "recall@10": 0.02042655452087714,
+      "precision@10": 0.002042655452087714,
+      "ndcg@10": 0.009928065252939874,
+      "n_hits": 204
+    },
+    "random": {
+      "recall@10": 0.00030039050765995795,
+      "precision@10": 3.0039050765995796e-05,
+      "ndcg@10": 9.91859934019562e-05,
+      "n_hits": 3
+    }
+  }
+}

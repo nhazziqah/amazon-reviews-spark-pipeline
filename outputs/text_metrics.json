@@ -1,0 +1,18 @@
+{
+  "generated_utc": "2026-12-19T09:25:31.406917+00:00",
+  "n_sampled": 204474,
+  "n_positive": 166521,
+  "n_negative": 37953,
+  "metrics": {
+    "accuracy": 0.9143258773335964,
+    "f1_weighted": 0.9100274578245431,
+    "auc": 0.9393648013196307,
+    "n_test": 40549,
+    "confusion_matrix": {
+      "label=1.0_pred=0.0": 897,
+      "label=1.0_pred=1.0": 32101,
+      "label=0.0_pred=1.0": 2577,
+      "label=0.0_pred=0.0": 4974
+    }
+  }
+}

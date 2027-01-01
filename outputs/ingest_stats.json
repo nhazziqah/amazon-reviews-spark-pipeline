@@ -1,0 +1,27 @@
+{
+  "generated_utc": "2026-12-20T05:38:23.900212+00:00",
+  "spark_version": "4.3.0",
+  "source": "Amazon Reviews 2023 (McAuley Lab, UCSD), Electronics category",
+  "source_url": "https://amazon-reviews-2023.github.io/",
+  "reviews": {
+    "n_reviews": 43886944,
+    "n_users": 18286191,
+    "n_items": 1609860,
+    "ts_min_ms": 848336280000,
+    "ts_max_ms": 1694625981867,
+    "n_verified": 40546884,
+    "n_empty_text": 41192,
+    "rating_distribution": {
+      "0.0": 2,
+      "1.0": 5358800,
+      "2.0": 2257604,
+      "3.0": 2883065,
+      "4.0": 5557725,
+      "5.0": 27829748
+    }
+  },
+  "meta": {
+    "n_products": 1610012,
+    "n_parent_asin_approx": 1468546
+  }
+}
