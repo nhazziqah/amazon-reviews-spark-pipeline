@@ -1,0 +1,169 @@
+---
+title: "Amazon Electronics Reviews — Interactive Analytics Dashboard"
+subtitle: "End-to-end Big Data Analytics Pipeline • demo build"
+output:
+  html_document:
+    toc: false
+    theme: flatly
+    self_contained: true
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+.libPaths(c(path.expand("~/R/library"), .libPaths()))  # newer plotly for ggplot2 4.x
+suppressPackageStartupMessages({
+  library(jsonlite); library(dplyr); library(DT); library(plotly)
+})
+source("scripts/plot_charts.R")
+
+load_json <- function(name) {
+  p <- file.path("outputs", name)
+  if (file.exists(p)) fromJSON(p, simplifyVector = FALSE) else NULL
+}
+ing <- load_json("ingest_stats.json")
+cln <- load_json("clean_stats.json")
+mod <- load_json("model_metrics.json")
+txt <- load_json("text_metrics.json")
+ch  <- charts("outputs")
+fmt <- function(x) format(x, big.mark = ",", scientific = FALSE)
+```
+
+<style>
+.kpi-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0 4px; }
+.kpi { flex: 1 1 180px; background: #2c7fb8; color: #fff; border-radius: 8px; padding: 14px 16px; }
+.kpi h3 { margin: 0; font-size: 26px; color: #fff; }
+.kpi p  { margin: 2px 0 0; font-size: 13px; opacity: .85; }
+</style>
+
+# Dashboard {.tabset .tabset-pills}
+
+## Overview
+
+<div class="kpi-row">
+<div class="kpi"><h3>`r fmt(ing$reviews$n_reviews)`</h3><p>reviews processed</p></div>
+<div class="kpi"><h3>`r fmt(cln$n_final)`</h3><p>modelled interactions</p></div>
+<div class="kpi"><h3>`r fmt(cln$n_users_final)` / `r fmt(cln$n_items_final)`</h3><p>users / items in model</p></div>
+<div class="kpi"><h3>`r sprintf("%.4f", mod$best[["recall@10"]])`</h3><p>best ALS recall@10</p></div>
+<div class="kpi"><h3>`r sprintf("%.1f%%", txt$metrics$accuracy * 100)`</h3><p>sentiment accuracy</p></div>
+</div>
+
+**Pipeline:** raw JSONL (22 GB) → Spark ingestion → Parquet → dedupe + 5-core filter →
+temporal split → SparkML ALS recommender → TF-IDF sentiment → R/ggplot2 + plotly dashboard.
+All three data types are covered: semi-structured (JSONL), structured (SQLite/Parquet),
+unstructured (review text).
+
+```{r}
+if (!is.null(ch$rating)) ggplotly(ch$rating, tooltip = c("x", "y"))
+```
+
+```{r}
+if (!is.null(ch$year)) ggplotly(ch$year, tooltip = c("x", "y"))
+```
+
+## Exploratory analysis
+
+```{r}
+if (!is.null(ch$activity)) ggplotly(ch$activity, tooltip = c("x", "y")) %>% layout(dragmode = "zoom")
+```
+
+```{r}
+if (!is.null(ch$categories)) ggplotly(ch$categories, tooltip = c("y", "x"))
+```
+
+```{r}
+if (!is.null(ch$price)) ggplotly(ch$price, tooltip = c("x", "y"))
+```
+
+## Recommendations
+
+Best model: **implicit-feedback ALS, rank 10, regParam 0.1** — evaluated leave-one-out
+against the full 33,923-item catalogue on 9,987 sampled test users.
+
+```{r}
+if (!is.null(mod)) {
+  rows <- lapply(mod$grid, function(g) data.frame(
+    objective = if (g$implicit) "implicit" else "explicit",
+    rank = g$rank, regParam = as.numeric(g$regParam),
+    recall = g[["recall@10"]], precision = g[["precision@10"]], ndcg = g[["ndcg@10"]]))
+  for (b in names(mod$baselines)) {
+    m <- mod$baselines[[b]]
+    rows[[length(rows) + 1]] <- data.frame(
+      objective = b, rank = NA, regParam = NA,
+      recall = m[["recall@10"]], precision = m[["precision@10"]], ndcg = m[["ndcg@10"]])
+  }
+  tab <- do.call(rbind, rows)
+  datatable(tab, rownames = FALSE, options = list(pageLength = 10, dom = "tp"),
+            caption = "Model comparison — click column headers to sort") %>%
+    formatRound(c("recall", "precision", "ndcg"), 5)
+}
+```
+
+```{r}
+if (!is.null(ch$models)) ggplotly(ch$models, tooltip = c("x", "y", "fill"))
+```
+
+```{r}
+if (!is.null(ch$grid)) ggplotly(ch$grid, tooltip = c("x", "y", "fill"))
+```
+
+```{r}
+fp <- file.path("outputs", "sample_recommendations")
+files <- list.files(fp, pattern = "^part-.*\\.csv$", full.names = TRUE)
+if (length(files) > 0) {
+  recs <- read.csv(files[1])
+  datatable(recs, rownames = FALSE,
+            options = list(pageLength = 10, dom = "ftp", scrollX = TRUE),
+            caption = "Sample top-10 recommendations (5 users, training-seen items removed)")
+}
+```
+
+## Review text
+
+TF-IDF + logistic regression on 204,474 sampled reviews (rating ≥4 → positive, ≤2 → negative).
+
+```{r}
+if (!is.null(txt)) {
+  cm <- txt$metrics$confusion_matrix
+  kable <- data.frame(
+    Metric = c("Sampled reviews", "Positive / negative", "Test accuracy",
+               "Weighted F1", "AUC", "True positive / false negative",
+               "True negative / false positive"),
+    Value = c(fmt(txt$n_sampled),
+              paste(fmt(txt$n_positive), "/", fmt(txt$n_negative)),
+              sprintf("%.4f", txt$metrics$accuracy),
+              sprintf("%.4f", txt$metrics$f1_weighted),
+              sprintf("%.4f", txt$metrics$auc),
+              paste(cm[["label=1.0_pred=1.0"]], "/", cm[["label=1.0_pred=0.0"]]),
+              paste(cm[["label=0.0_pred=0.0"]], "/", cm[["label=0.0_pred=1.0"]])))
+  datatable(kable, rownames = FALSE, options = list(dom = "t", pageLength = 10))
+}
+```
+
+```{r}
+if (!is.null(ch$terms)) ggplotly(ch$terms, tooltip = c("x", "y", "fill"))
+```
+
+```{r}
+if (!is.null(ch$length)) ggplotly(ch$length, tooltip = c("x", "y", "colour"))
+```
+
+## Method
+
+| Stage | Script | Output |
+|---|---|---|
+| 1. Ingest | `scripts/01_ingest.py` | Parquet + full-data stats |
+| 2. Clean | `scripts/02_clean.py` | dedupe, 5-core, temporal split, SQLite, EDA CSVs |
+| 3. Recommend | `scripts/03_als.py` | ALS grid + baselines + metrics |
+| 4. Text | `scripts/04_text.py` | TF-IDF sentiment |
+| 5. Static plots | `scripts/05_plots.R` | 9 × 300 dpi PNGs |
+| 6. Dashboards | `dashboard.Rmd`, this file | static HTML + interactive demo |
+
+**Evaluation protocol:** temporal leave-one-out; top-50 fetched from the model,
+training-seen items removed, top-10 scored; recall@10 / precision@10 / NDCG@10
+on 9,987 sampled test users against the full catalogue. Baselines: global popularity
+and seeded random. ALS uses implicit feedback (interaction confidence, alpha 40);
+one explicit-rating configuration is kept for objective comparison.
+
+Reproduce everything from the project root: `01 → 02 → 03 → 04 → 05_plots.R → render`.
+See `README.md` for environment setup and pinned versions.
